@@ -16,15 +16,18 @@ export async function POST(request: Request) {
 
   if (supabaseConfigured) {
     const supabase = await createServerSupabase();
-    const { error } = await supabase!.auth.signInWithOtp({ phone });
+    const { error } = await supabase!.auth.signInWithOtp({
+      phone,
+      options: { channel: "whatsapp" },
+    });
     if (error) {
       console.error("[auth] signInWithOtp", error.message);
       return jsonError(
-        "Impossible d'envoyer le SMS. Vérifie que le fournisseur SMS (Twilio, etc.) est bien activé dans Supabase → Authentication → Providers → Phone.",
+        "Impossible d'envoyer le code WhatsApp. Vérifie que Twilio (canal WhatsApp) est bien configuré dans Supabase → Authentication → Providers → Phone.",
         502,
       );
     }
-    return jsonOk({ channel: "sms", phone });
+    return jsonOk({ channel: "whatsapp", phone });
   }
 
   if (!demoMode) return jsonError("Service d'authentification indisponible", 503);

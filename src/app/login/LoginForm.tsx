@@ -30,7 +30,7 @@ export function LoginForm() {
       setInfo(
         data.channel === "demo"
           ? "Mode démo : ton code est 123456"
-          : "Code envoyé par SMS. Il expire dans quelques minutes.",
+          : "Code envoyé sur WhatsApp. Il expire dans quelques minutes.",
       );
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible d'envoyer le code");

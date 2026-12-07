@@ -1,13 +1,13 @@
 # Casino Boula
 
 Casino en ligne complet (Aviator multi-joueurs + 9 jeux), mobile-first, wallet
-Mobile Money via **Yabetoo Pay**, authentification par **numéro de téléphone**
-et base **Supabase**.
+Mobile Money via **Yabetoo Pay**, authentification par **numéro de téléphone
+(WhatsApp OTP)** et base **Supabase**.
 
 ## Stack
 
-- **Next.js 15** (App Router, TypeScript, runtime Node)
-- **Supabase** : Postgres + Auth OTP téléphone + RLS
+- **Next.js 16** (App Router, TypeScript, runtime Node)
+- **Supabase** : Postgres + Auth OTP téléphone (WhatsApp) + RLS
 - **Yabetoo Pay** : payment intents Mobile Money, disbursements, webhooks signés
 - **Tailwind CSS v4**, design system sombre/or, navigation mobile (bottom bar)
 
@@ -31,8 +31,10 @@ réinitialisent au redémarrage du serveur.
 2. SQL Editor → exécute dans l'ordre `supabase/migrations/0001_init.sql`
    puis `supabase/migrations/0002_wallet_hardening.sql` (manches Aviator +
    opérations wallet atomiques).
-3. Authentication → Providers → **Phone** : active un fournisseur SMS
-   (Twilio, Vonage, MessageBird…). Sans fournisseur, l'OTP ne partira pas.
+3. Authentication → Providers → **Phone** : active **Twilio** (ou Twilio Verify)
+   avec un sender WhatsApp. L'application demande le canal `whatsapp`
+   (`signInWithOtp({ phone, options: { channel: "whatsapp" } })`) ; sans
+   sender WhatsApp configuré, l'OTP ne partira pas.
 4. Settings → API : récupère l'URL du projet, la clé `anon` et la clé
    `service_role`.
 

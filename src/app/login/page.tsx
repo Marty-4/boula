@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrandStatic } from "@/components/Brand";
@@ -6,6 +7,12 @@ import { demoMode } from "@/lib/env";
 import { LoginForm } from "./LoginForm";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  title: "Connexion",
+  description: "Connecte-toi à Casino Boula avec ton numéro WhatsApp.",
+  robots: { index: false, follow: true },
+};
 
 export default async function LoginPage() {
   const user = await getSessionUser();
@@ -29,7 +36,7 @@ export default async function LoginPage() {
             <p className="label text-[#f5c451]">Connexion sécurisée</p>
             <h1 className="mt-2 text-2xl font-black tracking-tight">Entre dans l&apos;arène</h1>
             <p className="mt-2 text-sm leading-relaxed text-white/50">
-              Connecte-toi avec ton numéro. Un code à 6 chiffres t&apos;est envoyé par SMS.
+              Connecte-toi avec ton numéro. Un code à 6 chiffres t&apos;est envoyé par WhatsApp.
             </p>
 
             {demoMode && (

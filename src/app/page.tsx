@@ -1,16 +1,22 @@
+import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrandStatic } from "@/components/Brand";
 import { getSessionUser } from "@/lib/session";
 import { GAMES } from "@/lib/games/catalog";
+import { env } from "@/lib/env";
 
 export const dynamic = "force-dynamic";
+
+export const metadata: Metadata = {
+  alternates: { canonical: "/" },
+};
 
 const STEPS = [
   {
     title: "Connecte-toi",
-    text: "Ton numéro de téléphone suffit. Code SMS en 10 secondes, aucun mot de passe à retenir.",
+    text: "Ton numéro de téléphone suffit. Code WhatsApp en 10 secondes, aucun mot de passe à retenir.",
     icon: "📱",
   },
   {
@@ -25,12 +31,39 @@ const STEPS = [
   },
 ];
 
+const SITE_URL = env.appUrl.replace(/\/+$/, "");
+const JSON_LD = {
+  "@context": "https://schema.org",
+  "@graph": [
+    {
+      "@type": "Organization",
+      "@id": `${SITE_URL}/#organization`,
+      name: "Casino Boula",
+      url: SITE_URL,
+    },
+    {
+      "@type": "WebSite",
+      "@id": `${SITE_URL}/#website`,
+      url: SITE_URL,
+      name: "Casino Boula",
+      description:
+        "Casino en ligne : Aviator, Mines, Plinko, Roulette, Blackjack. Dépôts et retraits Mobile Money via Yabetoo Pay.",
+      inLanguage: "fr-FR",
+      publisher: { "@id": `${SITE_URL}/#organization` },
+    },
+  ],
+};
+
 export default async function LandingPage() {
   const user = await getSessionUser();
   if (user) redirect("/lobby");
 
   return (
     <main className="min-h-dvh">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
+      />
       <header className="sticky top-0 z-40 border-b border-white/[0.06] bg-[#06060a]/80 backdrop-blur-xl">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4">
           <BrandStatic />

@@ -22,6 +22,7 @@ export async function POST(request: Request) {
 
   if (supabaseConfigured) {
     const supabase = await createServerSupabase();
+    // WhatsApp et SMS partagent le même type d'OTP côté Supabase.
     const { data, error } = await supabase!.auth.verifyOtp({ phone, token, type: "sms" });
     if (error || !data.user) {
       return jsonError("Code incorrect ou expiré", 401);
