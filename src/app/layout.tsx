@@ -32,6 +32,11 @@ export const metadata: Metadata = {
   creator: "Casino Boula",
   publisher: "Casino Boula",
   category: "games",
+  appleWebApp: {
+    capable: true,
+    title: "Casino Boula",
+    statusBarStyle: "black-translucent",
+  },
   openGraph: {
     type: "website",
     locale: "fr_FR",
