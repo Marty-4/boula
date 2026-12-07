@@ -1,5 +1,4 @@
 import { jsonOk } from "@/lib/http";
-import { clearDemoSessionCookie } from "@/lib/session";
 import { supabaseConfigured } from "@/lib/env";
 import { createServerSupabase } from "@/lib/supabase/server";
 
@@ -10,6 +9,5 @@ export async function POST() {
     const supabase = await createServerSupabase();
     await supabase?.auth.signOut();
   }
-  await clearDemoSessionCookie();
   return jsonOk();
 }

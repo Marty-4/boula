@@ -9,7 +9,6 @@ type Operator = "mtn" | "airtel";
 
 export function WalletClient({
   phone: initialPhone,
-  demo,
   defaultTab,
   minDeposit,
   minWithdrawal,
@@ -17,7 +16,6 @@ export function WalletClient({
   yabetooReady,
 }: {
   phone: string | null;
-  demo: boolean;
   defaultTab: Tab;
   minDeposit: number;
   minWithdrawal: number;
@@ -89,9 +87,7 @@ export function WalletClient({
 
       {!yabetooReady && (
         <p className="mt-4 rounded-xl border border-[#f5c451]/25 bg-[#f5c451]/[0.07] px-3.5 py-2.5 text-[11px] leading-relaxed text-[#f8d98a]">
-          {demo
-            ? "Mode démo : les opérations sont simulées et créditées instantanément."
-            : "Paiements Mobile Money indisponibles : ajoute YABETOO_SECRET_KEY côté serveur pour les activer."}
+          Paiements Mobile Money indisponibles : ajoute YABETOO_SECRET_KEY côté serveur pour les activer.
         </p>
       )}
 
@@ -222,7 +218,6 @@ export function WalletClient({
       )}
 
       <p className="mt-4 text-[10px] leading-relaxed text-white/30">
-        {demo ? "Mode démo : " : ""}
         Dépôt minimum {minDeposit.toLocaleString("fr-FR")} {currency} · Retrait minimum{" "}
         {minWithdrawal.toLocaleString("fr-FR")} {currency}. Les retraits sont vérifiés et peuvent
         demander quelques minutes selon l&apos;opérateur.

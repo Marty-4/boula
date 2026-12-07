@@ -62,7 +62,6 @@ export default async function WalletPage({
 
       <WalletClient
         phone={user.phone}
-        demo={user.demo}
         defaultTab={tab === "withdraw" ? "withdraw" : "deposit"}
         minDeposit={env.minDeposit}
         minWithdrawal={env.minWithdrawal}

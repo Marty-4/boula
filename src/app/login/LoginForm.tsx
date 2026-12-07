@@ -22,16 +22,12 @@ export function LoginForm() {
     setError(null);
     setInfo(null);
     try {
-      const data = await api<{ channel: string; hint?: string }>("/api/auth/request-code", {
+      await api("/api/auth/request-code", {
         method: "POST",
         body: { phone },
       });
       setStep("code");
-      setInfo(
-        data.channel === "demo"
-          ? "Mode démo : ton code est 123456"
-          : "Code envoyé sur WhatsApp. Il expire dans quelques minutes.",
-      );
+      setInfo("Code envoyé sur WhatsApp. Il expire dans quelques minutes.");
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible d'envoyer le code");
     } finally {

@@ -17,7 +17,7 @@ export async function GET() {
   ]);
 
   return jsonOk({
-    user: { id: user.id, phone: user.phone, displayName: user.displayName, demo: user.demo },
+    user: { id: user.id, phone: user.phone, displayName: user.displayName },
     balance,
     transactions,
     stats,

@@ -3,7 +3,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { BrandStatic } from "@/components/Brand";
 import { getSessionUser } from "@/lib/session";
-import { demoMode } from "@/lib/env";
 import { LoginForm } from "./LoginForm";
 
 export const dynamic = "force-dynamic";
@@ -38,14 +37,6 @@ export default async function LoginPage() {
             <p className="mt-2 text-sm leading-relaxed text-white/50">
               Connecte-toi avec ton numéro. Un code à 6 chiffres t&apos;est envoyé par WhatsApp.
             </p>
-
-            {demoMode && (
-              <div className="mt-5 rounded-xl border border-[#f5c451]/25 bg-[#f5c451]/[0.07] px-3.5 py-3 text-xs leading-relaxed text-[#f8d98a]">
-                <span className="font-bold">Mode démo actif.</span> Aucune base Supabase configurée :
-                utilise le code <span className="font-mono font-bold">123456</span>. Le solde de
-                démonstration est de 25 000 FCFA. Ajoute tes clés Supabase pour passer en réel.
-              </div>
-            )}
 
             <LoginForm />
           </div>

@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { jsonError, jsonOk, isSameOrigin, rateLimit, readJson } from "@/lib/http";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/db";
-import { demoMode, env, yabetooConfigured } from "@/lib/env";
+import { yabetooConfigured } from "@/lib/env";
 import { parsePaymentInput, providerError } from "@/lib/wallet";
 import { createDisbursement } from "@/lib/yabetoo";
 
@@ -23,7 +23,7 @@ export async function POST(request: Request) {
   const store = getStore();
   const paymentId = randomUUID();
 
-  if (!yabetooConfigured && !demoMode) {
+  if (!yabetooConfigured) {
     return jsonError("Les retraits Mobile Money ne sont pas configurés sur ce serveur.", 503);
   }
 
@@ -45,7 +45,7 @@ export async function POST(request: Request) {
       phone,
       operator,
       createdAt: new Date().toISOString(),
-      metadata: demoMode && !yabetooConfigured ? { demo: true } : {},
+      metadata: {},
     });
   } catch (error) {
     console.error("[wallet] withdraw record", error);
@@ -54,17 +54,6 @@ export async function POST(request: Request) {
       .credit(user.id, amount, "refund", paymentId, { reason: "payment_record_failed" })
       .catch((refundError) => console.error("[wallet] restitution impossible", refundError));
     return jsonError("Retrait impossible pour le moment, réessaie.", 502);
-  }
-
-  if (!yabetooConfigured) {
-    // Mode démo uniquement (Supabase absent) : simulation complète.
-    await store.updatePayment(paymentId, { status: "completed", providerRef: `demo_${paymentId}` });
-    return jsonOk({
-      status: "completed",
-      demo: true,
-      balance: await store.getBalance(user.id),
-      message: `Retrait de ${amount} ${env.currency} simulé (mode démo).`,
-    });
   }
 
   try {

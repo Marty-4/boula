@@ -2,7 +2,7 @@ import { randomUUID } from "node:crypto";
 import { jsonError, jsonOk, isSameOrigin, rateLimit, readJson } from "@/lib/http";
 import { getSessionUser } from "@/lib/session";
 import { getStore } from "@/lib/db";
-import { demoMode, env, yabetooConfigured } from "@/lib/env";
+import { env, yabetooConfigured } from "@/lib/env";
 import { parsePaymentInput, providerError } from "@/lib/wallet";
 import { confirmMobileMoney, createPaymentIntent } from "@/lib/yabetoo";
 
@@ -23,33 +23,8 @@ export async function POST(request: Request) {
   const store = getStore();
   const paymentId = randomUUID();
 
-  // Mode démo : le paiement est simulé, jamais en production.
   if (!yabetooConfigured) {
-    if (!demoMode) {
-      return jsonError("Les paiements Mobile Money ne sont pas configurés sur ce serveur.", 503);
-    }
-    await store.insertPayment({
-      id: paymentId,
-      userId: user.id,
-      kind: "deposit",
-      amount,
-      status: "processing",
-      providerRef: `demo_${paymentId}`,
-      phone,
-      operator,
-      createdAt: new Date().toISOString(),
-      metadata: { demo: true },
-    });
-    // Même chemin atomique qu'en production : marquage + crédit indissociables.
-    if (!(await store.completeDeposit(paymentId))) {
-      return jsonError("Le dépôt n'a pas pu être crédité, réessaie.", 502);
-    }
-    return jsonOk({
-      status: "completed",
-      demo: true,
-      balance: await store.getBalance(user.id),
-      message: `Dépôt de ${amount} ${env.currency} crédité (mode démo).`,
-    });
+    return jsonError("Les paiements Mobile Money ne sont pas configurés sur ce serveur.", 503);
   }
 
   try {

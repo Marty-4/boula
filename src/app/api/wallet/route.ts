@@ -13,5 +13,5 @@ export async function GET() {
     store.getBalance(user.id),
     store.listTransactions(user.id, 30),
   ]);
-  return jsonOk({ balance, transactions, demo: user.demo });
+  return jsonOk({ balance, transactions });
 }

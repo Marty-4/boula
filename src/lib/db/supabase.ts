@@ -98,7 +98,6 @@ export const supabaseStore: Store = {
       phone: (data.phone as string | null) ?? null,
       displayName: (data.display_name as string | null) ?? null,
       firstName: (data.display_name as string | null) ?? null,
-      demo: false,
     };
     return user;
   },

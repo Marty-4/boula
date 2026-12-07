@@ -3,7 +3,6 @@ export type SessionUser = {
   phone: string | null;
   displayName: string | null;
   firstName: string | null;
-  demo: boolean;
 };
 
 export type WalletTxType = "deposit" | "withdrawal" | "bet" | "win" | "refund" | "bonus";

@@ -26,7 +26,7 @@ export default async function AccountPage() {
             <p className="truncate text-sm text-white/40">{maskPhone(user.phone)}</p>
           </div>
           <span className="ml-auto shrink-0 rounded-full border border-white/10 bg-white/[0.04] px-2.5 py-1 text-[10px] font-bold text-white/50">
-            {user.demo ? "Compte démo" : "Vérifié par WhatsApp"}
+            Vérifié par WhatsApp
           </span>
         </div>
 

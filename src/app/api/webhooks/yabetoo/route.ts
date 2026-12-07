@@ -1,4 +1,4 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHash, createHmac, timingSafeEqual } from "node:crypto";
 import { getStore } from "@/lib/db";
 import { env } from "@/lib/env";
 import { parseWebhook } from "@/lib/yabetoo";
@@ -51,7 +51,7 @@ export async function POST(request: Request) {
   const eventHeader = request.headers.get("x-yabetoo-webhook-event") ?? "";
   const eventId =
     request.headers.get("x-yabetoo-webhook-id") ??
-    `evt_${createHmac("sha256", env.demoSecret).update(rawBody).digest("hex").slice(0, 32)}`;
+    `evt_${createHash("sha256").update(rawBody).digest("hex").slice(0, 32)}`;
 
   if (!env.yabetooWebhookSecret) {
     console.error("[webhook] YABETOO_WEBHOOK_SECRET manquant : webhook refusé");

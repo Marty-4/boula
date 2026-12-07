@@ -13,7 +13,7 @@ const raw = {
   yabetooBase: (process.env.YABETOO_BASE_URL ?? "https://pay.sandbox.yabetoopay.com").replace(/\/+$/, ""),
   yabetooWebhookSecret: process.env.YABETOO_WEBHOOK_SECRET ?? "",
   yabetooCountry: (process.env.YABETOO_COUNTRY ?? "cg").toLowerCase(),
-  demoSecret: process.env.DEMO_SESSION_SECRET ?? "boula-dev-secret",
+  gameStateSecret: process.env.GAME_STATE_SECRET ?? "",
   cronSecret: process.env.CRON_SECRET ?? "",
   currency: (process.env.CURRENCY ?? "XAF").toUpperCase(),
   minDeposit: Math.max(100, Number(process.env.MIN_DEPOSIT ?? 500) || 500),
@@ -29,8 +29,5 @@ export const supabaseConfigured = Boolean(
 
 /** True quand le wallet parle réellement à Yabetoo Pay. */
 export const yabetooConfigured = Boolean(raw.yabetooKey);
-
-/** Mode démo : aucune base Supabase, données en mémoire. */
-export const demoMode = !supabaseConfigured;
 
 export const isProduction = process.env.NODE_ENV === "production";

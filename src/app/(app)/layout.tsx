@@ -20,7 +20,6 @@ export default async function AppLayout({ children }: { children: React.ReactNod
     <AppShell
       user={{ displayName: user.displayName, phone: user.phone }}
       balance={balance}
-      demo={user.demo}
     >
       {children}
     </AppShell>

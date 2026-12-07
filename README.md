@@ -12,17 +12,18 @@ Mobile Money via **Yabetoo Pay**, authentification par **numéro de téléphone
 - **Yabetoo Pay** : payment intents Mobile Money, disbursements, webhooks signés
 - **Tailwind CSS v4**, design system sombre/or, navigation mobile (bottom bar)
 
-## Démarrage rapide (mode démo)
+## Démarrage
 
 ```bash
 bun install
-cp .env.example .env.local   # laisse Supabase vide pour le mode démo
+cp .env.example .env.local
+# renseigne Supabase, WhatsApp et Yabetoo dans .env.local
 bun run dev
 ```
 
-Ouvre http://127.0.0.1:3000, connecte-toi avec n'importe quel numéro et le code
-`123456`. Le compte démo reçoit 25 000 FCFA. Les données sont en mémoire et se
-réinitialisent au redémarrage du serveur.
+Ouvre http://127.0.0.1:3000. L'application nécessite Supabase pour
+l'authentification et le wallet ; sans configuration, les routes protégées
+renvoient une erreur 503.
 
 ## Passage en production
 
@@ -47,7 +48,6 @@ Renseigne `.env.local` :
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...   # jamais exposée au client
-DEMO_SESSION_SECRET=<chaîne aléatoire longue>
 
 # WhatsApp Cloud API (Meta) — OTP sans Twilio
 WHATSAPP_ACCESS_TOKEN=...
@@ -73,8 +73,7 @@ SEND_SMS_HOOK_SECRET=v1,whsec_...
    envoie le template avec l'OTP. Le code de vérification reste géré par
    Supabase Auth (`verifyOtp({ type: "sms" })`).
 
-Sans ces variables, l'OTP ne peut pas partir en production ; le mode démo
-reste disponible avec le code `123456`.
+Sans ces variables, l'OTP ne peut pas partir.
 
 Le schéma crée automatiquement un profil et un wallet à l'inscription
 (trigger sur `auth.users`). Toutes les écritures passent par la clé service
@@ -93,6 +92,7 @@ YABETOO_SECRET_KEY=sk_test_...
 YABETOO_BASE_URL=https://pay.sandbox.yabetoopay.com
 YABETOO_WEBHOOK_SECRET=...
 APP_URL=https://TON_DOMAINE
+GAME_STATE_SECRET=<chaîne aléatoire longue>
 MIN_DEPOSIT=500
 MIN_WITHDRAWAL=1000
 ```
@@ -141,8 +141,7 @@ une mise déjà réglée ne peut donc jamais être remboursée en plus du gain s
 serveur s'arrête entre les deux écritures. Si l'enregistrement d'une mise échoue
 après le débit, la mise est restituée immédiatement.
 
-En mode démo, l'état local est écrit dans `.data/demo-state.json` : le
-comportement est donc identique après un redémarrage.
+Les manches et les mises sont persistées dans Supabase.
 
 ### Garanties wallet
 
@@ -162,9 +161,8 @@ comportement est donc identique après un redémarrage.
   `x-cron-secret` ou `Authorization: Bearer $CRON_SECRET`). Un retrait sans
   référence prestataire (création interrompue par un timeout) est restitué
   après 24 h : sans identifiant, l'état réel ne peut pas être vérifié.
-- Aucun client secret Yabetoo n'est stocké, les appels au prestataire ont un
-  délai maximal de 20 s, et le mode démo ne peut jamais créditer un compte
-  Supabase.
+- Aucun client secret Yabetoo n'est stocké et les appels au prestataire ont un
+  délai maximal de 20 s.
 
 ## Structure
 
@@ -174,7 +172,7 @@ src/app/api              auth OTP, wallet, webhooks, jeux, aviator (SSE)
 src/components/games     un composant par jeu
 src/lib/games/engine.ts  RNG provably fair + règlement atomique
 src/lib/aviator/engine   manches Aviator multi-joueurs
-src/lib/db               store Supabase / mémoire (interface commune)
+src/lib/db               store Supabase (interface commune)
 supabase/migrations      schéma + fonctions wallet atomiques + RLS
 ```
 

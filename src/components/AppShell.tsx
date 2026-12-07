@@ -35,12 +35,10 @@ export function AppShell({
   children,
   user,
   balance: initialBalance,
-  demo,
 }: {
   children: React.ReactNode;
   user: { displayName: string | null; phone: string | null };
   balance: number;
-  demo: boolean;
 }) {
   const pathname = usePathname();
   const [balance, setBalance] = useState(initialBalance);
@@ -121,11 +119,6 @@ export function AppShell({
               <span className="text-sm text-white/40">
                 Salut {user.displayName ?? user.phone ?? "joueur"}
               </span>
-              {demo && (
-                <span className="rounded-full border border-[#f5c451]/25 bg-[#f5c451]/10 px-2 py-0.5 text-[9px] font-black uppercase tracking-wider text-[#f5c451]">
-                  Démo
-                </span>
-              )}
             </div>
 
             <div className="flex items-center gap-2">

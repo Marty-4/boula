@@ -1,5 +1,5 @@
 import { getStore } from "@/lib/db";
-import type { PaymentRecord } from "@/lib/db/types";
+import type { PaymentRecord, Store } from "@/lib/db/types";
 import { yabetooConfigured } from "@/lib/env";
 import { getDisbursement } from "@/lib/yabetoo";
 
@@ -27,18 +27,18 @@ type Outcome = "completed" | "refunded" | "processing" | "skipped";
  * Les retraits d'un même lot sont vérifiés en parallèle.
  */
 export async function reconcileWithdrawals(
-  options: { userId?: string; limit?: number } = {},
+  options: { userId?: string; limit?: number; store?: Store } = {},
 ): Promise<ReconcileSummary> {
-  // Sans intégration réelle, les retraits démo sont déjà réglés : rien à interroger.
   if (!yabetooConfigured) return summarize([]);
 
-  const stale = await getStore().listStaleWithdrawals({
+  const store = options.store ?? getStore();
+  const stale = await store.listStaleWithdrawals({
     before: new Date(Date.now() - STALE_AFTER_MS).toISOString(),
     userId: options.userId,
     limit: options.limit ?? RECONCILE_BATCH,
   });
 
-  return summarize(await Promise.all(stale.map(resolveWithdrawal)));
+  return summarize(await Promise.all(stale.map((payment) => resolveWithdrawal(payment, store))));
 }
 
 function summarize(outcomes: Outcome[]): ReconcileSummary {
@@ -52,8 +52,7 @@ function summarize(outcomes: Outcome[]): ReconcileSummary {
   };
 }
 
-async function resolveWithdrawal(payment: PaymentRecord): Promise<Outcome> {
-  const store = getStore();
+async function resolveWithdrawal(payment: PaymentRecord, store: Store): Promise<Outcome> {
   try {
     if (!payment.providerRef) {
       if (Date.now() - Date.parse(payment.createdAt) < UNKNOWN_REFERENCE_GRACE_MS) return "processing";
