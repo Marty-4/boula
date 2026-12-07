@@ -16,14 +16,14 @@ export async function POST(request: Request) {
 
   if (supabaseConfigured) {
     const supabase = await createServerSupabase();
-    const { error } = await supabase!.auth.signInWithOtp({
-      phone,
-      options: { channel: "whatsapp" },
-    });
+    // Canal SMS volontaire : Supabase appelle alors le Send SMS Hook, qui
+    // envoie l'OTP par WhatsApp via la Cloud API de Meta. Le canal
+    // "whatsapp" imposerait Twilio.
+    const { error } = await supabase!.auth.signInWithOtp({ phone });
     if (error) {
       console.error("[auth] signInWithOtp", error.message);
       return jsonError(
-        "Impossible d'envoyer le code WhatsApp. Vérifie que Twilio (canal WhatsApp) est bien configuré dans Supabase → Authentication → Providers → Phone.",
+        "Impossible d'envoyer le code WhatsApp. Vérifie le Send SMS Hook dans Supabase → Authentication → Hooks et les variables WHATSAPP_* du serveur.",
         502,
       );
     }

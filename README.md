@@ -7,7 +7,8 @@ Mobile Money via **Yabetoo Pay**, authentification par **numéro de téléphone
 ## Stack
 
 - **Next.js 16** (App Router, TypeScript, runtime Node)
-- **Supabase** : Postgres + Auth OTP téléphone (WhatsApp) + RLS
+- **Supabase** : Postgres + Auth OTP téléphone (WhatsApp via Send SMS Hook) + RLS
+- **WhatsApp Cloud API (Meta)** : envoi direct des OTP, sans Twilio
 - **Yabetoo Pay** : payment intents Mobile Money, disbursements, webhooks signés
 - **Tailwind CSS v4**, design system sombre/or, navigation mobile (bottom bar)
 
@@ -31,11 +32,13 @@ réinitialisent au redémarrage du serveur.
 2. SQL Editor → exécute dans l'ordre `supabase/migrations/0001_init.sql`
    puis `supabase/migrations/0002_wallet_hardening.sql` (manches Aviator +
    opérations wallet atomiques).
-3. Authentication → Providers → **Phone** : active **Twilio** (ou Twilio Verify)
-   avec un sender WhatsApp. L'application demande le canal `whatsapp`
-   (`signInWithOtp({ phone, options: { channel: "whatsapp" } })`) ; sans
-   sender WhatsApp configuré, l'OTP ne partira pas.
-4. Settings → API : récupère l'URL du projet, la clé `anon` et la clé
+3. Authentication → Providers → **Phone** : active le provider téléphone.
+4. Authentication → Hooks → **Send SMS** : ajoute l'URL
+   `https://TON_DOMAINE/api/auth/send-sms-hook` et génère un secret
+   (`v1,whsec_...`). Le hook envoie l'OTP par WhatsApp via la Cloud API de
+   Meta, sans Twilio. L'application appelle `signInWithOtp({ phone })` sur le
+   canal SMS pour déclencher ce hook.
+5. Settings → API : récupère l'URL du projet, la clé `anon` et la clé
    `service_role`.
 
 Renseigne `.env.local` :
@@ -45,7 +48,33 @@ NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
 NEXT_PUBLIC_SUPABASE_ANON_KEY=...
 SUPABASE_SERVICE_ROLE_KEY=...   # jamais exposée au client
 DEMO_SESSION_SECRET=<chaîne aléatoire longue>
+
+# WhatsApp Cloud API (Meta) — OTP sans Twilio
+WHATSAPP_ACCESS_TOKEN=...
+WHATSAPP_PHONE_NUMBER_ID=...
+WHATSAPP_OTP_TEMPLATE=authentication_code
+WHATSAPP_OTP_TEMPLATE_LANG=fr
+SEND_SMS_HOOK_SECRET=v1,whsec_...
 ```
+
+#### Auth WhatsApp sans Twilio
+
+1. Crée une app Meta et un compte WhatsApp Business sur
+   [developers.facebook.com](https://developers.facebook.com) → WhatsApp →
+   API Setup. Récupère le `Phone number ID` et un token permanent.
+2. Crée un template d'authentification approuvé (catégorie
+   `authentication`, bouton « copier le code »). Son nom et sa langue doivent
+   correspondre à `WHATSAPP_OTP_TEMPLATE` et `WHATSAPP_OTP_TEMPLATE_LANG`.
+3. Renseigne les variables `WHATSAPP_*` ci-dessus et le secret du hook.
+4. Dans Supabase → Authentication → Hooks → Send SMS, pointe vers
+   `https://TON_DOMAINE/api/auth/send-sms-hook` avec le même secret.
+5. `src/app/api/auth/send-sms-hook/route.ts` vérifie la signature Standard
+   Webhooks (`webhook-id`, `webhook-timestamp`, `webhook-signature`) puis
+   envoie le template avec l'OTP. Le code de vérification reste géré par
+   Supabase Auth (`verifyOtp({ type: "sms" })`).
+
+Sans ces variables, l'OTP ne peut pas partir en production ; le mode démo
+reste disponible avec le code `123456`.
 
 Le schéma crée automatiquement un profil et un wallet à l'inscription
 (trigger sur `auth.users`). Toutes les écritures passent par la clé service
